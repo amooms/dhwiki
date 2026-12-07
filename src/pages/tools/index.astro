@@ -1,0 +1,140 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+import { withBase } from '../../utils/url';
+
+const tools = [
+	{
+		slug: 'llm-calculator',
+		path: '/tools/llm-calculator',
+		cmd: './run-calculator.sh',
+		name: '大模型算力与显存计算器',
+		status: 'WIP',
+		statusTone: 'green',
+		description: '快速估算 LLM 推理/微调所需的模型权重显存、KV Cache、激活值开销与多卡 GPU 配置方案。',
+		tags: ['VRAM', 'KV-Cache', 'FLOPs'],
+		available: true,
+	},
+	{
+		slug: 'kv-cache-profiler',
+		path: '/tools',
+		cmd: './profile-kv.sh',
+		name: 'KV Cache 吞吐与并发分析',
+		status: 'PLANNED',
+		statusTone: 'muted',
+		description: '针对 GQA / MQA / MLA 架构测算长上下文场景下的显存带宽瓶颈与最大并发 Batch Size。',
+		tags: ['GQA', 'MLA', 'Throughput'],
+		available: false,
+	},
+	{
+		slug: 'cluster-topology',
+		path: '/tools',
+		cmd: './plan-cluster.sh',
+		name: 'GPU 集群组网与并行规划',
+		status: 'PLANNED',
+		statusTone: 'muted',
+		description: '辅助评估 TP / PP / DP 并行切分策略与 NVLink / IB 网络通信开销估算。',
+		tags: ['TP/PP/DP', 'InfiniBand'],
+		available: false,
+	},
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`~/tools | ${SITE_TITLE}`}
+			description="DHWiki 在线工具箱 — AI 算力、显存与基础设施工程计算工具"
+		/>
+	</head>
+	<body class="bg-monokai-bg text-monokai-fg min-h-screen flex flex-col">
+		<Header />
+
+		<main class="flex-1 w-full max-w-5xl mx-auto px-4 py-8 sm:py-10 space-y-8">
+			<!-- Header -->
+			<div class="space-y-2 border-b border-monokai-border pb-6">
+				<div class="font-mono text-xs sm:text-sm text-monokai-muted">
+					<span class="text-monokai-green">$</span>{' '}
+					<span class="text-monokai-cyan">ls</span>{' '}
+					<span class="text-monokai-yellow">-la ~/tools</span>
+				</div>
+				<h1 class="font-mono text-2xl sm:text-3xl font-bold text-monokai-fg">
+					在线工程工具箱
+				</h1>
+				<p class="text-sm sm:text-base text-monokai-fg/75">
+					面向 AI 算力架构与基础设施场景的纯前端交互工具，零后端依赖，即开即用。
+				</p>
+			</div>
+
+			<!-- Tool Cards Grid -->
+			<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+				{tools.map((tool) =>
+					tool.available ? (
+						<a
+							href={withBase(tool.path)}
+							class="group flex flex-col justify-between rounded-md border border-monokai-border bg-monokai-deep hover:bg-monokai-surface hover:border-monokai-green/60 p-5 transition-all"
+						>
+							<div class="space-y-3">
+								<div class="flex items-center justify-between gap-2 font-mono text-xs">
+									<span class="text-monokai-cyan">{tool.cmd}</span>
+									<span class="px-2 py-0.5 rounded border border-monokai-green/50 bg-monokai-green/10 text-monokai-green font-semibold text-[11px]">
+										[{tool.status}]
+									</span>
+								</div>
+								<h2 class="font-mono text-lg font-bold text-monokai-fg group-hover:text-monokai-green transition-colors">
+									{tool.name}
+								</h2>
+								<p class="text-sm text-monokai-fg/75 leading-relaxed">
+									{tool.description}
+								</p>
+							</div>
+
+							<div class="mt-5 pt-3 border-t border-monokai-border/80 flex items-center justify-between gap-2">
+								<div class="flex flex-wrap gap-1.5">
+									{tool.tags.map((tag) => (
+										<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-monokai-bg border border-monokai-border text-monokai-yellow">
+											{tag}
+										</span>
+									))}
+								</div>
+								<span class="font-mono text-xs text-monokai-cyan shrink-0 group-hover:translate-x-0.5 transition-transform">
+									open -&gt;
+								</span>
+							</div>
+						</a>
+					) : (
+						<div class="flex flex-col justify-between rounded-md border border-dashed border-monokai-border bg-monokai-deep/50 p-5 opacity-75">
+							<div class="space-y-3">
+								<div class="flex items-center justify-between gap-2 font-mono text-xs">
+									<span class="text-monokai-muted">{tool.cmd}</span>
+									<span class="px-2 py-0.5 rounded border border-monokai-border bg-monokai-bg text-monokai-muted text-[11px]">
+										[{tool.status}]
+									</span>
+								</div>
+								<h2 class="font-mono text-lg font-bold text-monokai-fg/80">
+									{tool.name}
+								</h2>
+								<p class="text-sm text-monokai-muted leading-relaxed">
+									{tool.description}
+								</p>
+							</div>
+
+							<div class="mt-5 pt-3 border-t border-monokai-border/60 flex flex-wrap gap-1.5">
+								{tool.tags.map((tag) => (
+									<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-monokai-bg border border-monokai-border text-monokai-muted">
+										{tag}
+									</span>
+								))}
+							</div>
+						</div>
+					),
+				)}
+			</section>
+		</main>
+
+		<Footer />
+	</body>
+</html>

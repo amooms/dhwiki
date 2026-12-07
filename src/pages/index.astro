@@ -1,59 +1,235 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import WeChatCard from '../components/WeChatCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { withBase } from '../utils/url';
+
+const recentPosts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 4);
+
+const tagColorClasses = [
+	'text-monokai-pink bg-monokai-pink/10 border-monokai-pink/30',
+	'text-monokai-cyan bg-monokai-cyan/10 border-monokai-cyan/30',
+	'text-monokai-yellow bg-monokai-yellow/10 border-monokai-yellow/30',
+	'text-monokai-green bg-monokai-green/10 border-monokai-green/30',
+];
+
+function getPostTags(post: (typeof recentPosts)[number]): string[] {
+	if (post.data.tags && post.data.tags.length > 0) return post.data.tags;
+	if (post.id.includes('mdx')) return ['mdx', 'notes'];
+	if (post.id.includes('markdown')) return ['markdown', 'guide'];
+	return ['blog'];
+}
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`${SITE_TITLE} — AI 算力架构与在线工具`} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
+	<body class="bg-monokai-bg text-monokai-fg min-h-screen flex flex-col">
 		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+
+		<main class="flex-1 w-full max-w-5xl mx-auto px-4 py-8 sm:py-10 space-y-10">
+			<!-- Hero Terminal Window Card -->
+			<section class="rounded-md border border-monokai-border bg-monokai-deep overflow-hidden shadow-lg shadow-black/25">
+				<!-- Terminal Title Bar -->
+				<div class="flex items-center justify-between px-4 py-2.5 bg-monokai-surface border-b border-monokai-border font-mono text-xs">
+					<div class="flex items-center gap-2">
+						<span class="w-2.5 h-2.5 rounded-full bg-[#FF5F56] inline-block"></span>
+						<span class="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] inline-block"></span>
+						<span class="w-2.5 h-2.5 rounded-full bg-[#27C93F] inline-block"></span>
+						<span class="ml-2 text-monokai-muted">bash — root@dhwiki:~</span>
+					</div>
+					<span class="text-monokai-green">zsh 5.9</span>
+				</div>
+
+				<!-- Terminal Body -->
+				<div class="p-5 sm:p-8 font-mono space-y-5">
+					<div class="text-sm sm:text-base flex items-center gap-2 flex-wrap">
+						<span class="text-monokai-green font-bold">$</span>
+						<span class="text-monokai-cyan">cat</span>
+						<span class="text-monokai-yellow">welcome.md</span>
+					</div>
+
+					<div class="pl-3 sm:pl-4 border-l-2 border-monokai-border space-y-3">
+						<h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-monokai-fg leading-snug tracking-tight font-sans">
+							DHWiki — 专注 AI 算力架构、基础设施方案沉淀与高效在线工具<span
+								class="inline-block w-2.5 h-6 sm:h-7 bg-monokai-green ml-1.5 align-middle animate-cursor-blink"
+								aria-hidden="true"></span>
+						</h1>
+						<p class="text-xs sm:text-sm text-monokai-muted font-mono">
+							// Focus: LLM Inference &amp; Training | GPU Cluster Architecture | Interactive Engineering Tools
+						</p>
+					</div>
+
+					<!-- CLI Action Buttons -->
+					<div class="pt-2 flex flex-wrap items-center gap-3">
+						<a
+							href={withBase('/tools/llm-calculator')}
+							class="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-monokai-green/60 bg-monokai-green/10 text-monokai-green hover:bg-monokai-green hover:text-monokai-deep font-mono text-sm font-semibold transition-colors"
+						>
+							<span class="opacity-80">&gt;</span>
+							<span>./run-calculator.sh</span>
+						</a>
+						<a
+							href={withBase('/blog')}
+							class="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-monokai-cyan/50 bg-monokai-surface/60 text-monokai-cyan hover:bg-monokai-cyan/15 hover:border-monokai-cyan font-mono text-sm font-semibold transition-colors"
+						>
+							<span class="text-monokai-muted">$</span>
+							<span>ls ./blog</span>
+						</a>
+					</div>
+				</div>
+			</section>
+
+			<!-- Dual Core Sections -->
+			<div class="space-y-10">
+				<!-- [01] ACTIVE_TOOLS -->
+				<section class="space-y-4">
+					<div class="flex items-center justify-between border-b border-monokai-border pb-2.5 font-mono">
+						<h2 class="text-sm sm:text-base font-bold tracking-wide flex items-center gap-2">
+							<span class="text-monokai-pink">[01]</span>
+							<span class="text-monokai-fg">ACTIVE_TOOLS</span>
+						</h2>
+						<a
+							href={withBase('/tools')}
+							class="text-xs text-monokai-cyan hover:text-monokai-green transition-colors"
+						>
+							cd ~/tools -&gt;
+						</a>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<a
+							href={withBase('/tools/llm-calculator')}
+							class="group block rounded-md border border-monokai-border bg-monokai-deep hover:bg-monokai-surface hover:border-monokai-green/60 p-5 transition-all"
+						>
+							<div class="flex items-start justify-between gap-3 mb-3">
+								<div>
+									<div class="font-mono text-xs text-monokai-cyan mb-1">
+										./tools/llm-calculator
+									</div>
+									<h3 class="font-mono text-base sm:text-lg font-bold text-monokai-fg group-hover:text-monokai-green transition-colors">
+										大模型算力与显存计算器
+									</h3>
+								</div>
+								<span class="shrink-0 font-mono text-[11px] font-semibold px-2 py-0.5 rounded border border-monokai-green/50 bg-monokai-green/10 text-monokai-green">
+									[WIP]
+								</span>
+							</div>
+
+							<div class="font-mono text-xs sm:text-sm text-monokai-fg/80 bg-monokai-bg/80 border border-monokai-border/80 rounded p-3 space-y-1.5">
+								<p class="text-monokai-muted">
+									<span class="text-monokai-green">&gt;</span> 支持权重显存 (FP16/BF16/INT8/INT4) 估算
+								</p>
+								<p class="text-monokai-muted">
+									<span class="text-monokai-green">&gt;</span> 支持 KV Cache、上下文长度与并发吞吐测算
+								</p>
+							</div>
+
+							<div class="mt-4 flex items-center justify-between font-mono text-xs text-monokai-muted">
+								<span>stack: <span class="text-monokai-yellow">React + Tailwind</span></span>
+								<span class="text-monokai-cyan group-hover:translate-x-0.5 transition-transform">
+									launch -&gt;
+								</span>
+							</div>
+						</a>
+
+						<a
+							href={withBase('/tools')}
+							class="group flex flex-col justify-between rounded-md border border-dashed border-monokai-border bg-monokai-deep/50 hover:bg-monokai-surface/60 hover:border-monokai-cyan/50 p-5 transition-all"
+						>
+							<div class="space-y-2">
+								<div class="flex items-center justify-between font-mono text-xs">
+									<span class="text-monokai-muted">./tools/more</span>
+									<span class="text-monokai-muted border border-monokai-border px-2 py-0.5 rounded text-[11px]">
+										[QUEUE]
+									</span>
+								</div>
+								<h3 class="font-mono text-base font-bold text-monokai-fg/90 group-hover:text-monokai-cyan transition-colors">
+									更多基础设施在线工具
+								</h3>
+								<p class="text-sm text-monokai-muted leading-relaxed">
+									持续构建中：多卡并行通信带宽估算、KV Cache 显存分析与常用运维脚本速查。
+								</p>
+							</div>
+							<div class="mt-4 font-mono text-xs text-monokai-cyan">
+								ls -la ~/tools -&gt;
+							</div>
+						</a>
+					</div>
+				</section>
+
+				<!-- [02] RECENT_LOGS -->
+				<section class="space-y-4">
+					<div class="flex items-center justify-between border-b border-monokai-border pb-2.5 font-mono">
+						<h2 class="text-sm sm:text-base font-bold tracking-wide flex items-center gap-2">
+							<span class="text-monokai-pink">[02]</span>
+							<span class="text-monokai-fg">RECENT_LOGS</span>
+						</h2>
+						<a
+							href={withBase('/blog')}
+							class="text-xs text-monokai-cyan hover:text-monokai-green transition-colors"
+						>
+							git log --all -&gt;
+						</a>
+					</div>
+
+					<div class="rounded-md border border-monokai-border bg-monokai-deep divide-y divide-monokai-border/80 overflow-hidden">
+						{recentPosts.map((post) => {
+							const tags = getPostTags(post);
+							return (
+								<a
+									href={withBase(`/blog/${post.id}/`)}
+									class="group flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 py-3.5 hover:bg-monokai-surface transition-colors"
+								>
+									<!-- Hover Indicator + Date -->
+									<div class="flex items-center gap-2 shrink-0 font-mono text-xs">
+										<span class="w-3 text-monokai-green font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+											&gt;
+										</span>
+										<span class="text-monokai-yellow">
+											<FormattedDate date={post.data.pubDate} />
+										</span>
+									</div>
+
+									<!-- Title -->
+									<div class="flex-1 min-w-0">
+										<span class="font-sans text-sm sm:text-base font-medium text-monokai-fg group-hover:text-monokai-cyan transition-colors block truncate">
+											{post.data.title}
+										</span>
+									</div>
+
+									<!-- Tags -->
+									<div class="flex items-center gap-1.5 shrink-0 pl-5 sm:pl-0">
+										{tags.map((tag, idx) => (
+											<span
+												class:list={[
+													'font-mono text-[11px] px-2 py-0.5 rounded border',
+													tagColorClasses[idx % tagColorClasses.length],
+												]}
+											>
+												#{tag}
+											</span>
+										))}
+									</div>
+								</a>
+							);
+						})}
+					</div>
+				</section>
+			</div>
+
+			<!-- WeChat Official Account Card -->
+			<WeChatCard />
 		</main>
+
 		<Footer />
 	</body>
 </html>

@@ -5,80 +5,93 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import WeChatCard from '../components/WeChatCard.astro';
+import { SITE_TITLE } from '../consts';
+import { withBase } from '../utils/url';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags } = Astro.props;
 ---
 
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={title} description={description} />
-		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-		</style>
+		<BaseHead title={`${title} | ${SITE_TITLE}`} description={description} image={heroImage} />
 	</head>
-
-	<body>
+	<body class="bg-monokai-bg text-monokai-fg min-h-screen flex flex-col">
 		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
+
+		<main class="flex-1 w-full max-w-4xl mx-auto px-4 py-8 sm:py-10">
+			<!-- Breadcrumb / Back -->
+			<div class="mb-6 flex items-center justify-between font-mono text-xs text-monokai-muted">
+				<a
+					href={withBase('/blog')}
+					class="inline-flex items-center gap-1.5 text-monokai-cyan hover:text-monokai-green transition-colors"
+				>
+					<span>&lt;-</span>
+					<span>cd ~/blog</span>
+				</a>
+				<span>EOF_READY</span>
+			</div>
+
+			<article class="rounded-md border border-monokai-border bg-monokai-deep overflow-hidden">
+				<!-- Article Header Bar -->
+				<header class="px-5 sm:px-8 py-6 bg-monokai-surface/60 border-b border-monokai-border space-y-4">
+					<div class="flex flex-wrap items-center gap-3 font-mono text-xs text-monokai-muted">
+						<span class="text-monokai-yellow">
 							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
-						</div>
-						<h1>{title}</h1>
-						<hr />
+						</span>
+						{updatedDate && (
+							<span>
+								(updated: <FormattedDate date={updatedDate} />)
+							</span>
+						)}
+						{tags && tags.length > 0 && (
+							<div class="flex items-center gap-1.5">
+								{tags.map((tag) => (
+									<span class="px-2 py-0.5 rounded border border-monokai-pink/30 bg-monokai-pink/10 text-monokai-pink">
+										#{tag}
+									</span>
+								))}
+							</div>
+						)}
 					</div>
+
+					<h1 class="font-sans text-2xl sm:text-3xl font-bold text-monokai-fg leading-snug">
+						{title}
+					</h1>
+
+					{description && (
+						<p class="text-sm sm:text-base text-monokai-fg/75 leading-relaxed">
+							{description}
+						</p>
+					)}
+				</header>
+
+				<!-- Optional Hero Image -->
+				{heroImage && (
+					<div class="px-5 sm:px-8 pt-6">
+						<Image
+							width={1020}
+							height={510}
+							src={heroImage}
+							alt={title}
+							class="w-full rounded border border-monokai-border"
+						/>
+					</div>
+				)}
+
+				<!-- Article Body -->
+				<div class="px-5 sm:px-8 py-6 sm:py-8 prose-monokai">
 					<slot />
 				</div>
 			</article>
+
+			<!-- WeChat Official Account Card -->
+			<WeChatCard />
 		</main>
+
 		<Footer />
 	</body>
 </html>
